@@ -29,8 +29,8 @@ When an Orchestrator spawns Subagent A (which reads an untrusted webpage) and Su
 ## Cryptographic Construction
 
 ### 1. Chained HMAC-SHA256 Macaroons & Offline Attenuation (`capchain_v1.<base64url>`)
-$$\sigma_0 = \text{HMAC-SHA256}\!\left(K_{\text{root}},\ \texttt{"capchain:v1:root|"} \parallel \text{canonical}(\text{header})\right)$$
-$$\sigma_i = \text{HMAC-SHA256}\!\left(\sigma_{i-1},\ \texttt{"capchain:v1:fp|"} \parallel \text{canonical}(\text{caveat}_i)\right)$$
+$$\sigma_0 = \text{HMAC-SHA256}\left(K_{\text{root}},\ \texttt{"capchain:v1:root|"} \parallel \text{canonical}(\text{header})\right)$$
+$$\sigma_i = \text{HMAC-SHA256}\left(\sigma_{i-1},\ \texttt{"capchain:v1:fp|"} \parallel \text{canonical}(\text{caveat}_i)\right)$$
 
 Any subagent holding token $T$ can append narrower caveats (`allowed_tools`, `max_spend_usd`, `max_depth`, `expires_at`, `delegate_agent`, `context_integrity=UNTRUSTED`) **completely offline without knowing $K_{\text{root}}$**. During verification, the Gateway folds caveats **monotonically**:
 - `allowed_tools` → set intersection (can only shrink)

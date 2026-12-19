@@ -17,55 +17,62 @@ def _esc(val: Any) -> str:
 
 
 def _build_delegation_svg(report: ChaosSuiteReport) -> str:
-    """Render a crisp 4-tier SVG Multi-Agent Delegation DAG with attenuation badges."""
+    """Render a crisp 4-tier SVG Multi-Agent Delegation DAG with pill-backed attenuation labels."""
     nodes = [
-        ("root-orchestrator", 40, 128, "Root Orchestrator", "TRUSTED • $20 cap • depth<=3", "#38bdf8"),
-        ("planner-agent", 295, 128, "Planner Agent", "hop 1 • $15 cap • REVOKED in ATK-07", "#f59e0b"),
-        ("coding-subagent", 565, 34, "Coding Subagent", "hop 2 • $5 cap • TRUSTED", "#22c55e"),
-        ("finance-subagent", 565, 128, "Finance Subagent", "hop 2 • $12 cap • HITL Discharge", "#a78bfa"),
-        ("research-subagent", 565, 222, "Research Subagent", "hop 2 • TAINTED (UNTRUSTED)", "#ec4899"),
-        ("rogue-depth4-worker", 830, 34, "Rogue Depth-4 Worker", "depth 4 > 3 • BLOCKED (ATK-05)", "#ef4444"),
+        ("root-orchestrator", 24, 134, "Root Orchestrator", "TRUSTED • $20 cap • d<=3", "#38bdf8"),
+        ("planner-agent", 330, 134, "Planner Agent", "hop 1 • $15 • REVOKED ATK-07", "#f59e0b"),
+        ("coding-subagent", 636, 30, "Coding Subagent", "hop 2 • $5 cap • TRUSTED", "#22c55e"),
+        ("finance-subagent", 636, 134, "Finance Subagent", "hop 2 • $12 • HITL Discharge", "#a78bfa"),
+        ("research-subagent", 636, 238, "Research Subagent", "hop 2 • TAINTED (UNTRUSTED)", "#ec4899"),
+        ("rogue-depth4-worker", 942, 30, "Rogue Depth-4 Worker", "depth 4 > 3 • BLOCKED", "#ef4444"),
     ]
     pos = {n[0]: (n[1], n[2]) for n in nodes}
-    nw, nh = 215, 52
+    nw, nh = 202, 54
 
     edges = [
-        ("root-orchestrator", "planner-agent", "#38bdf8", "attenuate $15"),
-        ("planner-agent", "coding-subagent", "#22c55e", "attenuate $5"),
-        ("planner-agent", "finance-subagent", "#a78bfa", "+HITL 3P caveat"),
-        ("planner-agent", "research-subagent", "#ec4899", "+UNTRUSTED taint"),
-        ("coding-subagent", "rogue-depth4-worker", "#ef4444", "depth 4 BLOCKED"),
+        ("root-orchestrator", "planner-agent", "#38bdf8", "attenuate $15", -12),
+        ("planner-agent", "coding-subagent", "#22c55e", "attenuate $5", -14),
+        ("planner-agent", "finance-subagent", "#a78bfa", "+HITL 3P", -12),
+        ("planner-agent", "research-subagent", "#ec4899", "+UNTRUSTED", 18),
+        ("coding-subagent", "rogue-depth4-worker", "#ef4444", "depth 4 BLK", -12),
     ]
 
     edge_svg: list[str] = []
-    for src, dst, col, lbl in edges:
+    label_svg: list[str] = []
+    for src, dst, col, lbl, dy in edges:
         x1, y1 = pos[src]
         x2, y2 = pos[dst]
         sx, sy = x1 + nw, y1 + nh / 2.0
         ex, ey = x2, y2 + nh / 2.0
         cx1 = sx + (ex - sx) * 0.45
         cx2 = ex - (ex - sx) * 0.45
-        mx, my = (sx + ex) / 2.0, (sy + ey) / 2.0 - 6
+        mx, my = (sx + ex) / 2.0, (sy + ey) / 2.0 + dy
         edge_svg.append(
             f'<path d="M {sx:.1f} {sy:.1f} C {cx1:.1f} {sy:.1f}, {cx2:.1f} {ey:.1f}, {ex:.1f} {ey:.1f}" '
-            f'fill="none" stroke="{col}" stroke-width="2.2" stroke-opacity="0.8"/>'
+            f'fill="none" stroke="{col}" stroke-width="2.2" stroke-opacity="0.82"/>'
+        )
+        pill_w = max(68, len(lbl) * 6.4 + 12)
+        label_svg.append(
+            f'<rect x="{mx - pill_w / 2:.1f}" y="{my - 11:.1f}" width="{pill_w:.1f}" height="16" rx="4" '
+            f'fill="#060a14" stroke="{col}" stroke-opacity="0.45" stroke-width="1"/>'
             f'<text x="{mx:.1f}" y="{my:.1f}" text-anchor="middle" fill="{col}" '
-            f'font-size="9.5" font-family="monospace">{_esc(lbl)}</text>'
+            f'font-size="9.5" font-weight="600" font-family="monospace">{_esc(lbl)}</text>'
         )
 
     node_svg: list[str] = []
     for nid, x, y, title, meta, col in nodes:
         node_svg.append(
             f'<rect x="{x}" y="{y}" width="{nw}" height="{nh}" rx="9" fill="#0c1426" stroke="{col}" stroke-width="1.9"/>'
-            f'<text x="{x + 11}" y="{y + 21}" fill="#f8fafc" font-size="11.5" font-weight="700" font-family="monospace">{_esc(title)}</text>'
-            f'<text x="{x + 11}" y="{y + 39}" fill="#94a3b8" font-size="9.2" font-family="monospace">{_esc(meta)}</text>'
+            f'<text x="{x + 11}" y="{y + 22}" fill="#f8fafc" font-size="11" font-weight="700" font-family="monospace">{_esc(title)}</text>'
+            f'<text x="{x + 11}" y="{y + 40}" fill="#94a3b8" font-size="9" font-family="monospace">{_esc(meta)}</text>'
         )
 
     return (
-        '<svg viewBox="0 0 1080 305" role="img" aria-label="Multi-Agent Cryptographic Delegation DAG" '
+        '<svg viewBox="0 0 1168 322" role="img" aria-label="Multi-Agent Cryptographic Delegation DAG" '
         'style="width:100%;height:auto;background:#060a14;border:1px solid #1e293b;border-radius:12px;">'
         + "".join(edge_svg)
         + "".join(node_svg)
+        + "".join(label_svg)
         + "</svg>"
     )
 
