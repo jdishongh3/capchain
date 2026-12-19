@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "capchain"
+version = "0.1.0"
+description = "Zero-dependency Cryptographic Capability Attenuation (HMAC-SHA256 Macaroons + Third-Party Discharges), Anti-Taint-Laundering Multi-Agent Delegation & RFC 6962 Merkle Selective-Disclosure Execution Receipts for AI Agent Swarms."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+  { name = "Jacob William Dishongh" }
+]
+keywords = [
+  "macaroons",
+  "capability-security",
+  "multi-agent-security",
+  "merkle-tree",
+  "zero-trust",
+  "ai-security",
+  "agentic-security",
+  "hmac-sha256",
+  "cryptography",
+  "delegation",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+  "Topic :: Security :: Cryptography",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://jdishongh3.github.io/capchain/"
+Repository = "https://github.com/jdishongh3/capchain"
+Documentation = "https://jdishongh3.github.io/capchain/"
+"Live Web Crypto Playground" = "https://jdishongh3.github.io/capchain/playground.html"
+"8-Attack Chaos Report" = "https://jdishongh3.github.io/capchain/report.html"
+Issues = "https://github.com/jdishongh3/capchain/issues"
+
+[project.scripts]
+capchain = "capchain.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

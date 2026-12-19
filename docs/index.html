@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>capchain | Cryptographic Capability Attenuation &amp; Merkle Receipts for Multi-Agent AI — Jacob William Dishongh</title>
+  <meta name="description" content="Zero-dependency NDSS 2014 HMAC-SHA256 Macaroons with third-party discharge tokens, cryptographic anti-taint-laundering for multi-agent AI swarms, and RFC 6962 binary SHA-256 Merkle selective-disclosure receipts." />
+  <meta name="author" content="Jacob William Dishongh" />
+  <link rel="canonical" href="https://jdishongh3.github.io/capchain/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareSourceCode",
+        "name": "capchain",
+        "description": "Zero-dependency Cryptographic Capability Attenuation (HMAC-SHA256 Macaroons + Third-Party Discharges), Anti-Taint-Laundering Multi-Agent Delegation & RFC 6962 Merkle Selective-Disclosure Execution Receipts for AI Agent Swarms.",
+        "codeRepository": "https://github.com/jdishongh3/capchain",
+        "url": "https://jdishongh3.github.io/capchain/",
+        "programmingLanguage": "Python",
+        "license": "https://opensource.org/licenses/MIT",
+        "author": {
+          "@type": "Person",
+          "name": "Jacob William Dishongh",
+          "sameAs": [
+            "https://github.com/jdishongh3",
+            "https://jdishongh3.github.io/flowproof/",
+            "https://jdishongh3.github.io/mcp-lattice/",
+            "https://jdishongh3.github.io/trajectory-gap/"
+          ]
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #050811; --panel: #0c1322; --panel-alt: #111b2e; --border: #1e293b;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e;
+      --warn: #f59e0b; --pink: #ec4899;
+      --mono: "JetBrains Mono", Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(circle at top left, #1b163b 0%, var(--bg) 54%); color: var(--text); font-family: var(--sans); line-height: 1.65; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 3.25rem 1.5rem 4.5rem; }
+    .eyebrow { display: inline-block; font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: #86efac; background: rgba(34,197,94,0.13); border: 1px solid rgba(34,197,94,0.4); padding: 0.3rem 0.75rem; border-radius: 999px; margin-bottom: 1rem; }
+    h1 { font-size: clamp(2.1rem, 4.2vw, 3.1rem); margin: 0 0 0.75rem; letter-spacing: -0.02em; }
+    .sub { font-size: 1.12rem; color: var(--muted); max-width: 840px; margin-bottom: 1.65rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.85rem; margin-bottom: 2.25rem; }
+    .btn { display: inline-block; font-family: var(--mono); font-size: 0.86rem; padding: 0.65rem 1.15rem; border-radius: 8px; border: 1px solid var(--border); background: var(--panel-alt); color: var(--text); }
+    .btn-play { background: rgba(236,72,153,0.18); border-color: rgba(236,72,153,0.6); color: #f9a8d4; font-weight: 700; }
+    .btn-primary { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.55); color: var(--accent); font-weight: 600; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 0.9rem; margin-bottom: 2.4rem; }
+    .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem; }
+    .stat .k { font-family: var(--mono); font-size: 0.73rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.06em; }
+    .stat .v { font-family: var(--mono); font-size: 1.48rem; font-weight: 700; margin-top: 0.25rem; color: var(--accent); }
+    h2 { font-size: 1.4rem; margin: 2.5rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.45rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.1rem; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.35rem; }
+    .card h3 { margin: 0 0 0.45rem; font-family: var(--mono); font-size: 1rem; color: var(--accent); }
+    .card p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+    pre { background: #04070e; border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem 1.25rem; overflow-x: auto; font-family: var(--mono); font-size: 0.84rem; color: #cbd5e1; }
+    footer { margin-top: 3.5rem; padding-top: 1.35rem; border-top: 1px solid var(--border); font-size: 0.84rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; font-family: var(--mono); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <span class="eyebrow">Multi-Agent Zero-Trust Cryptography • NDSS Macaroons + RFC 6962 Merkle Proofs</span>
+    <h1><code>capchain</code></h1>
+    <p class="sub">
+      Eliminate ambient authority and cross-subagent taint laundering across autonomous AI swarms.
+      <code>capchain</code> implements offline-attenuable <strong>HMAC-SHA256 Macaroons</strong>,
+      <strong>Third-Party HITL Discharge Tokens</strong>, <strong>atomic spend/revocation ledgers</strong>,
+      and <strong>RFC 6962 binary SHA-256 Merkle selective-disclosure receipts</strong> with zero external dependencies.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-play" href="./playground.html">Launch Live Web Crypto Attack Playground &rarr;</a>
+      <a class="btn btn-primary" href="./report.html">Inspect 8-Attack Multi-Agent Chaos Report</a>
+      <a class="btn" href="https://github.com/jdishongh3/capchain">GitHub: jdishongh3/capchain</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">Offline Attenuation</div><div class="v">~17.8 &micro;s</div></div>
+      <div class="stat"><div class="k">7-Caveat Verification</div><div class="v">~50.6 &micro;s</div></div>
+      <div class="stat"><div class="k">Chaos Suite Defeated</div><div class="v" style="color:var(--ok)">8 / 8 Attacks</div></div>
+      <div class="stat"><div class="k">Runtime Dependencies</div><div class="v" style="color:var(--ok)">0 (Stdlib)</div></div>
+    </div>
+    <h2>Cryptographic Guarantees for Autonomous Swarms</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>Offline Monotonic Attenuation</h3>
+        <p>Subagents narrow scope (<code>allowed_tools</code>, <code>max_spend_usd</code>, <code>max_depth</code>, <code>expires_at</code>) without holding root secrets. Stripping caveats or widening scope mathematically breaks HMAC-SHA256.</p>
+      </article>
+      <article class="card">
+        <h3>Cryptographic Anti-Taint-Laundering</h3>
+        <p>Tainted subagents stamp <code>context_integrity=UNTRUSTED</code> before delegating. Monotonic <code>min</code> folding guarantees no compromised child can launder taint back to <code>TRUSTED</code>.</p>
+      </article>
+      <article class="card">
+        <h3>Third-Party HITL Discharge Binding</h3>
+        <p>Out-of-band human approvers unseal Encrypt-then-MAC caveat keys and mint discharge macaroons cryptographically bound to the exact root token signature and argument SHA-256.</p>
+      </article>
+      <article class="card">
+        <h3>Anti-Smurfing &amp; Transitive CRL</h3>
+        <p>Atomic per-root-token spend ledgers block budget splitting across subagents, while revoking an ancestor planner instantly invalidates every attenuated child token downstream.</p>
+      </article>
+      <article class="card">
+        <h3>RFC 6962 Selective-Disclosure Proofs</h3>
+        <p>Domain-separated binary SHA-256 Merkle trees (<code>0x00</code> leaf / <code>0x01</code> node) export compact <code>O(log N)</code> inclusion proofs proving compliance without revealing sibling prompts or PII.</p>
+      </article>
+      <article class="card">
+        <h3>Live Web Crypto Playground</h3>
+        <p>Test real browser <code>crypto.subtle</code> HMAC-SHA256 Macaroon attenuation, launch 5 interactive forgery/laundering attacks, and verify RFC 6962 Merkle proofs live in your browser.</p>
+      </article>
+    </div>
+    <h2>CLI Quickstart</h2>
+    <pre><code>git clone https://github.com/jdishongh3/capchain.git
+cd capchain &amp;&amp; python3 -m venv .venv &amp;&amp; ./.venv/bin/pip install --no-deps -e .
+
+# Run the live 8-attack multi-agent chaos suite + Merkle inclusion verification
+./.venv/bin/capchain demo --proof-out proof.json --report chaos-report.html
+./.venv/bin/capchain verify-proof proof.json</code></pre>
+    <footer>
+      <span>&copy; 2026 Jacob William Dishongh (<a href="https://github.com/jdishongh3">@jdishongh3</a>) • MIT License</span>
+      <span>Stack: <a href="https://jdishongh3.github.io/capchain/">capchain</a> &bull; <a href="https://jdishongh3.github.io/flowproof/">flowproof</a> &bull; <a href="https://jdishongh3.github.io/mcp-lattice/">mcp-lattice</a> &bull; <a href="https://jdishongh3.github.io/trajectory-gap/">trajectory-gap</a></span>
+    </footer>
+  </main>
+</body>
+</html>

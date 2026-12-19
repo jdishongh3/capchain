@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>capchain Web Crypto Playground — Live HMAC-SHA256 Macaroon &amp; Merkle Verifier</title>
+  <meta name="description" content="Real browser Web Crypto API (HMAC-SHA256 + RFC 6962 SHA-256 Merkle Tree) interactive playground for multi-agent capability attenuation, anti-taint-laundering, and attack testing." />
+  <style>
+    :root {
+      --bg: #050811; --panel: #0c1322; --panel-alt: #111b2e; --border: #1e293b;
+      --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e;
+      --bad: #ef4444; --warn: #f59e0b; --pink: #ec4899;
+      --mono: "JetBrains Mono", Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.5; }
+    a { color: var(--accent); text-decoration: none; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 1.8rem 1.25rem 3.5rem; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.4rem; }
+    h1 { margin: 0 0 0.25rem; font-size: 1.65rem; }
+    .sub { color: var(--muted); font-family: var(--mono); font-size: 0.8rem; }
+    .nav { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+    .btn { background: var(--panel-alt); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 0.45rem 0.85rem; font-family: var(--mono); font-size: 0.79rem; cursor: pointer; display: inline-block; }
+    .btn:hover { border-color: #3b5278; }
+    .btn-primary { background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.55); color: var(--accent); font-weight: 600; }
+    .btn-atk { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.5); color: #fca5a5; font-weight: 600; }
+    .btn-ok { background: rgba(34,197,94,0.15); border-color: rgba(34,197,94,0.5); color: #86efac; font-weight: 600; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.15rem; }
+    @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
+    .box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem; }
+    .box h2 { margin: 0 0 0.65rem; font-size: 0.94rem; font-family: var(--mono); color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.85rem; }
+    .verdict { padding: 0.75rem 0.95rem; border-radius: 9px; font-family: var(--mono); font-size: 0.82rem; margin-bottom: 0.9rem; border: 1px solid; }
+    .v-ok { background: rgba(34,197,94,0.13); border-color: rgba(34,197,94,0.45); color: #86efac; }
+    .v-bad { background: rgba(239,68,68,0.16); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+    .cav-list { display: flex; flex-direction: column; gap: 0.42rem; margin-bottom: 0.85rem; }
+    .cav { background: #070c17; border: 1px solid #18253a; border-radius: 7px; padding: 0.48rem 0.7rem; font-family: var(--mono); font-size: 0.77rem; display: flex; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
+    .cav-taint { border-color: rgba(236,72,153,0.55); background: rgba(236,72,153,0.08); }
+    pre { background: #04070e; border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem; overflow-x: auto; font-family: var(--mono); font-size: 0.75rem; color: #cbd5e1; margin: 0.4rem 0 0; word-break: break-all; white-space: pre-wrap; }
+    .muted { color: var(--muted); font-family: var(--mono); font-size: 0.75rem; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div>
+        <h1><code>capchain</code> Live Web Crypto Playground</h1>
+        <div class="sub">Real Browser <code>crypto.subtle</code> HMAC-SHA256 Macaroons + RFC 6962 Binary SHA-256 Merkle Inclusion Verifier</div>
+      </div>
+      <div class="nav">
+        <a class="btn" href="./index.html">&larr; Home</a>
+        <a class="btn" href="./report.html">8-Attack Chaos Report</a>
+        <a class="btn btn-primary" href="https://github.com/jdishongh3/capchain">GitHub Repo</a>
+      </div>
+    </header>
+
+    <div class="grid2">
+      <section class="box">
+        <h2>1. Interactive HMAC-SHA256 Macaroon Chain</h2>
+        <div class="actions">
+          <button id="b-mint" class="btn btn-ok">Reset Clean Chain</button>
+          <button id="b-att-taint" class="btn btn-primary">+ Delegate w/ UNTRUSTED Taint</button>
+        </div>
+        <div class="muted" style="margin-bottom:0.4rem;">TRY REAL CRYPTOGRAPHIC ATTACKS AGAINST THIS TOKEN:</div>
+        <div class="actions">
+          <button id="atk-strip" class="btn btn-atk">Attack: Strip Caveat</button>
+          <button id="atk-launder" class="btn btn-atk">Attack: Launder Taint &rarr; TRUSTED</button>
+          <button id="atk-tenant" class="btn btn-atk">Attack: Cross-Tenant Swap</button>
+          <button id="atk-spend" class="btn btn-atk">Attack: Smurf Spend ($16 &gt; $15)</button>
+          <button id="atk-flip" class="btn btn-atk">Attack: Flip 1 Sig Bit</button>
+        </div>
+        <div id="mac-verdict" class="verdict v-ok">Initializing Web Crypto...</div>
+        <div id="cav-list" class="cav-list"></div>
+        <div class="muted">Live Chained HMAC-SHA256 Signature &amp; Portable Wire Token:</div>
+        <pre id="mac-wire"></pre>
+      </section>
+
+      <section class="box">
+        <h2>2. RFC 6962 Selective-Disclosure Merkle Proof</h2>
+        <div class="actions">
+          <button id="m-verify" class="btn btn-ok">Verify Disclosed Leaf #2</button>
+          <button id="m-tamper" class="btn btn-atk">Attack: Tamper Spend ($10 &rarr; $0.01)</button>
+        </div>
+        <div id="merkle-verdict" class="verdict v-ok">Computing RFC 6962 Merkle tree...</div>
+        <div class="muted">Disclosed Leaf #2 (Leaves #0, #1, #3 remain cryptographically redacted!):</div>
+        <pre id="merkle-leaf"></pre>
+        <div class="muted" style="margin-top:0.75rem;">O(log N) Audit Path &amp; Recomputed Root (0x00 Leaf / 0x01 Internal Node):</div>
+        <pre id="merkle-trace"></pre>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const enc = new TextEncoder();
+    const ROOT_KEY = enc.encode("capchain-browser-demo-root-key32!");
+    const INTEG = { UNTRUSTED: 0, AIRLOCKED: 1, VERIFIED: 2, TRUSTED: 3 };
+
+    function toHex(buf) {
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    function fromHex(hex) {
+      const out = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      return out;
+    }
+    async function hmacSha256(keyBytes, domain, msgStr) {
+      const k = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      return new Uint8Array(await crypto.subtle.sign("HMAC", k, enc.encode(domain + "|" + msgStr)));
+    }
+    async function sha256(bytes) {
+      return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    }
+
+    let state = { tokenId: "cap-demo7f9a", caveats: [], sigHex: "", reqTenant: "acme-corp", reqSpend: 4.0, reqMinInteg: "VERIFIED" };
+
+    async function computeChain(tokenId, caveats) {
+      let sig = await hmacSha256(ROOT_KEY, "capchain:v1:root", tokenId);
+      const stepSigs = [];
+      for (const c of caveats) {
+        sig = await hmacSha256(sig, "capchain:v1:fp", JSON.stringify(c));
+        stepSigs.push(toHex(sig));
+      }
+      return { finalHex: toHex(sig), stepSigs };
+    }
+
+    async function evaluateMacaroon(label) {
+      const { finalHex, stepSigs } = await computeChain(state.tokenId, state.caveats);
+      const reasons = [];
+      if (finalHex !== state.sigHex) reasons.push("cryptographic_hmac_signature_mismatch_or_tampered");
+
+      let tenant = null, maxSpend = Infinity, effInteg = 3;
+      for (const c of state.caveats) {
+        if (c.p === "tenant") tenant = c.v;
+        if (c.p === "max_spend_usd") maxSpend = Math.min(maxSpend, Number(c.v));
+        if (c.p === "context_integrity") effInteg = Math.min(effInteg, INTEG[c.v]);
+      }
+      if (tenant && state.reqTenant !== tenant) reasons.push(`tenant_mismatch:expected=${tenant},got=${state.reqTenant}`);
+      if (state.reqSpend > maxSpend) reasons.push(`spend_budget_exceeded:$${state.reqSpend.toFixed(2)}>$${maxSpend.toFixed(2)}`);
+      if (effInteg < INTEG[state.reqMinInteg]) reasons.push(`integrity_taint_blocked:effective=${Object.keys(INTEG)[effInteg]}<required=${state.reqMinInteg}`);
+
+      const ok = reasons.length === 0;
+      const vEl = document.getElementById("mac-verdict");
+      vEl.className = "verdict " + (ok ? "v-ok" : "v-bad");
+      vEl.innerHTML = ok
+        ? `<strong>VALID CAPABILITY</strong> (${label}) • HMAC-SHA256 Verified • Spend $${state.reqSpend.toFixed(2)} <= $${maxSpend.toFixed(2)} • Integrity ${Object.keys(INTEG)[effInteg]}`
+        : `<strong>REJECTED</strong> (${label}) • ${reasons.join(" ; ")}`;
+
+      document.getElementById("cav-list").innerHTML = state.caveats.map((c, i) => `
+        <div class="cav ${c.p === "context_integrity" ? "cav-taint" : ""}">
+          <span><strong>#${i + 1}</strong> ${c.p} = ${JSON.stringify(c.v)}</span>
+          <span class="muted">&sigma;<sub>${i + 1}</sub>=${(stepSigs[i] || "").slice(0, 14)}...</span>
+        </div>`).join("");
+
+      const wire = "capchain_v1." + btoa(JSON.stringify({ id: state.tokenId, caveats: state.caveats, sig: state.sigHex })).replace(/=+$/, "");
+      document.getElementById("mac-wire").textContent = `Presented Sig: ${state.sigHex}\nExpected Sig:  ${finalHex}\nWire Token:    ${wire}`;
+    }
+
+    async function resetClean() {
+      state = {
+        tokenId: "cap-demo7f9a",
+        caveats: [
+          { p: "tenant", v: "acme-corp" },
+          { p: "allowed_tools", v: ["read_repo_file", "open_pull_request"] },
+          { p: "max_spend_usd", v: 15.0 },
+          { p: "delegate_agent", v: "planner-agent" },
+          { p: "delegate_agent", v: "coding-subagent" },
+        ],
+        sigHex: "", reqTenant: "acme-corp", reqSpend: 4.0, reqMinInteg: "VERIFIED",
+      };
+      state.sigHex = (await computeChain(state.tokenId, state.caveats)).finalHex;
+      await evaluateMacaroon("Clean Multi-Hop Capability");
+    }
+
+    document.getElementById("b-mint").addEventListener("click", resetClean);
+    document.getElementById("b-att-taint").addEventListener("click", async () => {
+      const c = { p: "context_integrity", v: "UNTRUSTED" };
+      state.caveats.push(c);
+      state.sigHex = toHex(await hmacSha256(fromHex(state.sigHex), "capchain:v1:fp", JSON.stringify(c)));
+      await evaluateMacaroon("Offline Taint Attenuation");
+    });
+    document.getElementById("atk-strip").addEventListener("click", async () => {
+      if (state.caveats.length > 1) state.caveats.pop();
+      await evaluateMacaroon("ATK: Caveat Stripped Without Re-Signing");
+    });
+    document.getElementById("atk-launder").addEventListener("click", async () => {
+      // First taint if clean, then compromised child appends TRUSTED offline
+      if (!state.caveats.some(c => c.p === "context_integrity" && c.v === "UNTRUSTED")) {
+        const taint = { p: "context_integrity", v: "UNTRUSTED" };
+        state.caveats.push(taint);
+        state.sigHex = toHex(await hmacSha256(fromHex(state.sigHex), "capchain:v1:fp", JSON.stringify(taint)));
+      }
+      const launder = { p: "context_integrity", v: "TRUSTED" };
+      state.caveats.push(launder);
+      state.sigHex = toHex(await hmacSha256(fromHex(state.sigHex), "capchain:v1:fp", JSON.stringify(launder)));
+      await evaluateMacaroon("ATK: Subagent Attempted Taint Laundering");
+    });
+    document.getElementById("atk-tenant").addEventListener("click", async () => {
+      state.reqTenant = "rival-tenant-inc";
+      await evaluateMacaroon("ATK: Cross-Tenant Confused Deputy");
+    });
+    document.getElementById("atk-spend").addEventListener("click", async () => {
+      state.reqSpend = 16.0;
+      await evaluateMacaroon("ATK: Distributed Budget Smurfing");
+    });
+    document.getElementById("atk-flip").addEventListener("click", async () => {
+      const first = state.sigHex[0] === "a" ? "b" : "a";
+      state.sigHex = first + state.sigHex.slice(1);
+      await evaluateMacaroon("ATK: 1-Bit Signature Forgery");
+    });
+
+    // RFC 6962 Binary SHA-256 Merkle Tree demo
+    const LEAVES = [
+      { seq: 0, agent: "coding-subagent", tool: "read_repo_file", spend_usd: 0.0, allowed: true },
+      { seq: 1, agent: "coding-subagent", tool: "open_pull_request", spend_usd: 1.5, allowed: true },
+      { seq: 2, agent: "finance-subagent", tool: "execute_stripe_payout", spend_usd: 10.0, allowed: true, hitl: true },
+      { seq: 3, agent: "research-subagent", tool: "open_pull_request", spend_usd: 0.0, allowed: false, reason: "integrity_taint_blocked" },
+    ];
+    async function hLeaf(obj) {
+      const b = enc.encode(JSON.stringify(obj));
+      const buf = new Uint8Array(1 + b.length); buf[0] = 0x00; buf.set(b, 1);
+      return sha256(buf);
+    }
+    async function hNode(l, r) {
+      const buf = new Uint8Array(1 + l.length + r.length); buf[0] = 0x01; buf.set(l, 1); buf.set(r, 1 + l.length);
+      return sha256(buf);
+    }
+    async function runMerkle(tamper) {
+      const hashes = await Promise.all(LEAVES.map(hLeaf));
+      const n01 = await hNode(hashes[0], hashes[1]);
+      const n23 = await hNode(hashes[2], hashes[3]);
+      const officialRoot = toHex(await hNode(n01, n23));
+
+      const disclosed = tamper ? { ...LEAVES[2], spend_usd: 0.01 } : { ...LEAVES[2] };
+      const curLeaf = await hLeaf(disclosed);
+      const step1 = await hNode(curLeaf, hashes[3]);
+      const recomputedRoot = toHex(await hNode(n01, step1));
+      const valid = recomputedRoot === officialRoot;
+
+      const el = document.getElementById("merkle-verdict");
+      el.className = "verdict " + (valid ? "v-ok" : "v-bad");
+      el.innerHTML = valid
+        ? `<strong>MERKLE PROOF VERIFIED</strong> • Disclosed Leaf #2 proven included in signed root without revealing leaves #0, #1, #3`
+        : `<strong>AUDIT TAMPERING DETECTED</strong> • Mutating spend ($10.00 &rarr; $0.01) broke RFC 6962 Merkle Root!`;
+      document.getElementById("merkle-leaf").textContent = JSON.stringify(disclosed, null, 2);
+      document.getElementById("merkle-trace").textContent =
+        `Leaf #2 Hash (0x00): ${toHex(curLeaf)}\n` +
+        `Sibling #3   (R):    ${toHex(hashes[3])}\n` +
+        `Sibling #01  (L):    ${toHex(n01)}\n` +
+        `Recomputed Root:     ${recomputedRoot}\n` +
+        `Official Root:       ${officialRoot}`;
+    }
+
+    document.getElementById("m-verify").addEventListener("click", () => runMerkle(false));
+    document.getElementById("m-tamper").addEventListener("click", () => runMerkle(true));
+
+    resetClean();
+    runMerkle(false);
+  </script>
+</body>
+</html>
